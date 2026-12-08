@@ -1,0 +1,42 @@
+{
+  "University": {
+    "Student": {
+      "gestures": ["start", "pause", "next", "previous"],
+      "voice_commands": ["start", "pause", "next", "previous"]
+    },
+    "Professor / Lecturer": {
+      "gestures": ["start", "pause", "next", "previous"],
+      "voice_commands": ["start", "pause", "next", "previous"]
+    }
+  },
+  "School": {
+    "Student": {
+      "gestures": ["start", "pause", "next", "previous"],
+      "voice_commands": ["start", "pause", "next", "previous"]
+    },
+    "Teacher": {
+      "gestures": ["start", "pause", "next", "previous"],
+      "voice_commands": ["start", "pause", "next", "previous"]
+    }
+  },
+  "College": {
+    "Student": {
+      "gestures": ["start", "pause", "next", "previous"],
+      "voice_commands": ["start", "pause", "next", "previous"]
+    },
+    "Professor / Lecturer": {
+      "gestures": ["start", "pause", "next", "previous"],
+      "voice_commands": ["start", "pause", "next", "previous"]
+    }
+  },
+  "Corporate / Company": {
+    "Employee": {
+      "gestures": ["start", "pause", "next", "previous"],
+      "voice_commands": ["start", "pause", "next", "previous"]
+    },
+    "Manager": {
+      "gestures": ["start", "pause", "next", "previous"],
+      "voice_commands": ["start", "pause", "next", "previous"]
+    }
+  }
+}

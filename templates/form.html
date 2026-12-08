@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<script src="{{ url_for('controls') }}" defer></script>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main class="form-page{% if preview or voice_progress %} capture-page{% endif %}">
+  {% if mode in ('signup', 'login') %}<p>{{ 'Registration' if mode == 'signup' else 'Login' }}</p>{% endif %}
+  <h1>{{ title }}</h1>
+  {% if device %}<p>{{ device }}</p>{% endif %}
+  {% if instruction %}<p data-capture-instruction>{{ instruction }}</p>{% endif %}
+  {% if phrase %}<p class="voice-phrase" data-voice-phrase>{{ phrase }}</p>{% endif %}
+  {% if message %}<p role="status" data-capture-message>{{ message }}</p>{% endif %}
+  {% if lock_seconds %}<p role="status" data-lock-seconds="{{ lock_seconds }}">Account locked. Try again in {{ lock_seconds }} seconds.</p>{% endif %}
+  {% if voice_progress %}
+  <div data-recognition{% if not recognition %} hidden{% endif %}>
+    <p>Previous expected phrase <strong data-expected>{{ recognition[0] if recognition else '' }}</strong></p>
+    <p>Recognized phrase <strong data-heard>{{ (recognition[1] or 'No words recognized') if recognition else '' }}</strong></p>
+  </div>
+  {% endif %}
+  {% if continue_login %}<a class="button" href="{{ url_for('entry', mode='login') }}">Continue to login</a>{% endif %}
+  {% if button %}
+  <form method="post"{% if instruction %} action="{{ request.path }}" data-direction="{{ direction }}"{% endif %}{% if button == 'Start capture' %} data-capture{% endif %}{% if preview or voice_progress %} data-preview="{{ url_for('capture_preview') }}"{% endif %}{% if voice_progress %} data-voice{% endif %}>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if attempt %}<input type="hidden" name="attempt" value="{{ attempt }}">{% endif %}
+    {% if camera_index is defined and camera_index is not none %}
+    <p class="form-field"><label for="capture-camera">Camera index</label>
+    <input id="capture-camera" name="camera" type="number" min="0" max="2147483647" step="1" value="{{ camera_index }}" required></p>
+    {% endif %}
+    {% if microphones %}
+    <p class="form-field"><label for="capture-microphone">Microphone</label>
+    <select id="capture-microphone" name="microphone">
+      <option value="">Windows default microphone</option>
+      {% for index, name in microphones %}
+      <option value="{{ index }}"{% if index == selected %} selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select></p>
+    {% endif %}
+    {% for name, label, type in fields %}
+      {% if type == 'checkbox' %}
+        <label class="check-field"><input name="{{ name }}" type="checkbox"{% if name != 'default_devices' %} required{% endif %}> <span>{{ label }}</span></label>
+      {% else %}
+        <p class="form-field"><label for="field-{{ name }}">{{ label }}</label>
+        <input id="field-{{ name }}" name="{{ name }}" type="{{ type }}"{% if name != 'default_devices' %} required{% endif %}></p>
+      {% endif %}
+    {% endfor %}
+    <button class="primary" type="submit">{% if preview %}{{ 'Retry camera capture' if retry else 'Start camera' }}{% elif button == 'Start capture' %}{{ 'Retry recording' if retry else 'Start recording' }}{% else %}{{ button }}{% endif %}</button>
+    {% if voice_progress and mode in ('signup', 'login') %}<button class="secondary" type="submit" name="action" value="test">Test microphone</button>{% endif %}
+    {% if preview %}<div class="capture-view" data-camera-view hidden>
+      <img class="camera-preview" data-camera-image draggable="false" alt="Live camera preview">
+      <div class="face-guide" aria-hidden="true"></div>
+    </div>
+    {% endif %}
+    {% if preview or voice_progress %}<p data-capture-time hidden></p>{% endif %}
+    {% if voice_progress %}
+    <p data-audio-meter hidden><label>Microphone activity <meter min="0" max="1" value="0"></meter></label></p>
+    {% endif %}
+    {% if button == 'Start capture' %}<p role="status" data-capture-status></p>{% endif %}
+  </form>
+  {% endif %}
+  <form method="post" action="{{ url_for('cancel') }}"{% if preview or voice_progress %} data-cancel-capture{% endif %}>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="secondary" type="submit">{{ 'Cancel verification' if button == 'Start capture' else 'Back to Start Presentation' }}</button>
+  </form>
+</main>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session settings | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main>
+  <h1>Session settings</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="minutes">Sign out after inactivity</label>
+    <select id="minutes" name="minutes">
+      {% for option in choices %}
+      <option value="{{ option }}"{% if option == minutes %} selected{% endif %}>{{ option }} minutes</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Save</button>
+  </form>
+  <h2>Camera and microphone</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button name="action" value="discover">Find available devices</button>
+  </form>
+  {% if devices is not none %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p>
+      <label for="camera">Camera</label>
+      <select id="camera" name="camera">
+        <option value="">Application default</option>
+        {% for index in devices[0] %}
+        <option value="{{ index }}"{% if camera == index %} selected{% endif %}>Camera {{ index }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p>
+      <label for="microphone">Microphone</label>
+      <select id="microphone" name="microphone">
+        <option value="">Windows default</option>
+        {% for index, name in devices[1] %}
+        <option value="{{ index }}"{% if microphone == index %} selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <button name="action" value="devices">Save capture devices</button>
+  </form>
+  {% endif %}
+  <p><a href="{{ url_for('workspace') }}">Back to workspace</a></p>
+</main>
+</html>

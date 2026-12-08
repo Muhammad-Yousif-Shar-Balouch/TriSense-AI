@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter profile | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main>
+  <h1>Presenter profile</h1>
+  <p>Account reference <code>{{ account_reference }}</code></p>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="name">Display name</label>
+    <input id="name" name="name" value="{{ name }}" maxlength="80" required>
+    <button type="submit">Save display name</button>
+  </form>
+  <form method="post" action="{{ url_for('workspace') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="role">Role</label>
+    <select id="role" name="role" required>
+      {% for option in roles %}
+      <option{% if option == role %} selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Change role</button>
+  </form>
+  <p><a href="{{ url_for('workspace') }}">Return to workspace</a></p>
+  <form method="post" action="{{ url_for('replace_biometrics') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p>Verify your current face and voice before replacing either biometric.</p>
+    <button name="modality" value="face">Re-enroll face</button>
+    <button name="modality" value="voice">Re-enroll voice</button>
+  </form>
+  <p><a href="{{ url_for('delete_account') }}">Delete account</a></p>
+</main>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation history | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main>
+  <h1>{{ show.deck }}</h1>
+  <dl>
+    <dt>Role</dt><dd>{{ show.role }}</dd><dt>Mode</dt><dd>{{ show.mode }}</dd>
+    <dt>Started</dt><dd>{{ started }}</dd><dt>Ended</dt><dd>{{ ended }}</dd>
+    <dt>Duration</dt><dd>{{ (show.ended - show.started)|round(1) }} seconds</dd>
+    <dt>Outcome</dt><dd>{{ show.outcome|replace('_', ' ') }}</dd>
+    <dt>Executed</dt><dd>{{ show.executed }}</dd><dt>Rejected</dt><dd>{{ show.rejected }}</dd>
+    <dt>Discarded</dt><dd>{{ show.discarded }}</dd><dt>Failed</dt><dd>{{ show.failed }}</dd>
+  </dl>
+  <h2>Commands</h2>
+  {% if commands %}<table>
+    <thead><tr><th scope="col">Time</th><th scope="col">Command</th><th scope="col">Outcome</th><th scope="col">Recognition to dispatch completion</th></tr></thead>
+    <tbody>{% for stamp, command, outcome, latency in commands %}
+      <tr><td>{{ stamp.strftime('%H:%M:%S UTC') }}</td><td>{{ command }}</td><td>{{ outcome }}</td><td>{{ (latency|round(1)) ~ ' ms' if latency is not none else '—' }}</td></tr>
+    {% endfor %}</tbody>
+  </table>{% else %}<p>No command events were recorded.</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Delete presentation record</button>
+  </form>
+  <p><a href="{{ url_for('history') }}">Back to History</a></p>
+</main>
+</html>

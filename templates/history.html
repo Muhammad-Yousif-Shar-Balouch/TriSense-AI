@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main>
+  <h1>History</h1>
+  {% if entries %}<ul>
+    {% for identifier, name, stamp, kind in entries %}
+    <li>
+      <a href="{{ url_for('presentation_history', identifier=identifier) if kind == 'presentation' else url_for('history_result', result_id=identifier) }}">{{ name }}</a>
+      <span>{{ stamp.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+    </li>
+    {% endfor %}
+  </ul>{% else %}<p>No finished presentations or saved role-tool results.</p>{% endif %}
+  <p><a href="{{ url_for('workspace') }}">Back to workspace</a></p>
+</main>
+</html>

@@ -1,0 +1,11 @@
+{
+  "face_distance_threshold": 65.0,
+  "voice_similarity_threshold": 0.65,
+  "voice_command_similarity_threshold": 0.45,
+  "face_samples_required": 10,
+  "gesture_stable_frames": 6,
+  "gesture_cooldown_seconds": 2.0,
+  "camera_index": 0,
+  "require_face_identity_for_gestures": true,
+  "gesture_requires_hand_near_face": true
+}

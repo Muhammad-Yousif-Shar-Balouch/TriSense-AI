@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ role or 'Choose your role' }} | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main>
+  <h1>{{ role or 'Choose your role' }}</h1>
+  <p>Signed in as {{ person }}.</p>
+  {% if cooldown %}<p>Role changes are on cooldown for {{ cooldown }} seconds.</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="role">Presenter role</label>
+    <select id="role" name="role" required>
+      {% for option in roles %}
+      <option{% if option == role %} selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Save role</button>
+  </form>
+  {% if role %}
+  <nav aria-label="Workspace">
+    <a class="button primary" href="{{ url_for('presentation') }}">Start Presentation</a>
+    <a href="{{ url_for('history') }}">History</a>
+    <a href="{{ url_for('analytics') }}">Analytics and activity</a>
+    <a href="{{ url_for('presentations') }}">Presentations</a>
+    <a href="{{ url_for('profile') }}">Profile</a>
+    <a href="{{ url_for('settings') }}">Session settings</a>
+  </nav>
+  <section aria-labelledby="role-tools-title">
+    <h2 id="role-tools-title">Role tools</h2>
+    <ul class="tool-links">
+      {% for slug, name in tools %}
+      <li><a href="{{ url_for('tool', slug=slug) }}">{{ name }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Log out</button>
+  </form>
+</main>
+</html>

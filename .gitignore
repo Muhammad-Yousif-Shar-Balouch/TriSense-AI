@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+models/
+database/presentations/
+database/.presentation-*/
+database/users.json
+database/face_encodings/*
+database/voice_profiles/*
+database/users.sqlite3*
+database/.template-deletion-*/
+database/.presenter-workspace.lock
+database/voice_debug.log

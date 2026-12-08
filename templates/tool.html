@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ tool.name }} | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<script src="{{ url_for('controls') }}" defer></script>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main>
+  <h1>{{ tool.name }}</h1>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <p>Generate sends the instruction and your source text to Gemini. Use only content you are permitted to share. Keep biometric information and other sensitive data out of your inputs.</p>
+  <form method="post" enctype="multipart/form-data" data-generation>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="nonce" value="{{ nonce }}">
+    <input type="hidden" name="action" value="generate">
+    {% if tool.source != 'file' %}
+    <p><label for="content">{{ tool.input_label }}</label><br><textarea id="content" name="content" maxlength="40000" rows="7"{% if tool.source == 'text' %} required{% endif %}></textarea></p>
+    {% endif %}
+    {% if tool.source != 'text' %}
+    <p><label for="file">Source file (PPTX, PDF, DOCX or TXT, up to 50 MB)</label><br><input type="file" id="file" name="file" accept=".pptx,.pdf,.docx,.txt"></p>
+    {% if library %}
+    <p><label for="document">Or choose an uploaded presentation</label>
+    <select id="document" name="document"><option value="">Choose a presentation</option>
+      {% for identifier, name in library %}<option value="{{ identifier }}">{{ name }}</option>{% endfor %}
+    </select></p>
+    {% endif %}
+    {% endif %}
+    {% for key, label, type in tool.options %}
+    <p><label for="{{ key }}">{{ label }}</label> <input id="{{ key }}" name="{{ key }}" type="{{ type }}" required></p>
+    {% endfor %}
+    <button type="submit">Generate</button>
+  </form>
+  {% if result %}
+  <section aria-label="Generated result">
+    <h2>Result</h2>
+    <p>{{ notice }}</p>
+    {% if tool.interactive %}
+    <ol{% if tool.interactive == 'flashcards' %} data-flashcards{% endif %}>
+      {% for item in result %}
+      <li><p>{{ item.question }}</p><details><summary>Show answer</summary><p>{{ item.answer }}</p></details></li>
+      {% endfor %}
+    </ol>
+    {% else %}<pre>{{ result }}</pre>{% endif %}
+    <form method="post" data-generation>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="nonce" value="{{ nonce }}">
+      <input type="hidden" name="action" value="regenerate">
+      <button type="submit">Generate again</button>
+    </form>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button name="action" value="save">Save to History</button>
+    </form>
+    <p>Export:
+      {% for format in ('pdf', 'docx', 'txt') %}
+      <a href="{{ url_for('export', kind='current', identifier=slug, extension=format) }}">{{ format|upper }}</a>
+      {% endfor %}
+    </p>
+  </section>
+  {% endif %}
+  <p><a href="{{ url_for('workspace') }}">Back to workspace</a></p>
+</main>
+</html>

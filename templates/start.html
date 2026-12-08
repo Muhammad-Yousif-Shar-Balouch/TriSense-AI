@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Presentation | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main class="form-page">
+  <h1>Start Presentation</h1>
+  {% if resume %}<p><a class="button" href="{{ url_for('capture', stage=resume) }}">Continue registration</a></p>{% endif %}
+  <p><a class="button" href="{{ url_for('entry', mode='signup') }}">Sign up</a>
+  <a class="button" href="{{ url_for('entry', mode='login') }}">Login</a></p>
+  <p><a href="{{ url_for('microphone_test') }}">Test Windows microphone</a></p>
+  <a href="{{ url_for('landing') }}">Back to home</a>
+</main>
+</html>

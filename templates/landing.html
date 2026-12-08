@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<script src="{{ url_for('controls') }}" defer></script>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main class="landing">
+  <section class="landing-intro" aria-labelledby="landing-title">
+    <p class="product-label">TriSense AI for PowerPoint</p>
+    <h1 id="landing-title">Control your slides from where you present</h1>
+    <p>Move through a PowerPoint deck with a spoken command or a hand gesture. Choose one control mode for each presentation.</p>
+    <a class="button primary" href="{{ url_for('start') }}"{% if show_entry_choice %} data-entry-choice{% endif %}>Start Presentation</a>
+    <p class="help">Runs on this Windows computer with desktop PowerPoint.</p>
+  </section>
+  <section class="mode-guide" aria-labelledby="mode-guide-title">
+    <h2 id="mode-guide-title">Two ways to present</h2>
+    <ul class="mode-list">
+      <li><span class="mode-icon microphone-icon" aria-hidden="true"></span>
+        <div><h3>Voice</h3><p>Say “Next slide” into your microphone.</p></div></li>
+      <li><span class="mode-icon camera-icon" aria-hidden="true"></span>
+        <div><h3>Gesture</h3><p>Hold your index finger up in view of your camera.</p></div></li>
+    </ul>
+  </section>
+  <section class="landing-steps" aria-labelledby="getting-started">
+    <h2 id="getting-started">Getting started</h2>
+    <ol>
+      <li><strong>Verify your profile</strong><span>Sign up or log in.</span></li>
+      <li><strong>Choose a deck</strong><span>Select a role and upload a PPTX.</span></li>
+      <li><strong>Start presenting</strong><span>Check your device and choose a mode.</span></li>
+    </ol>
+  </section>
+  {% if show_entry_choice %}
+  <dialog id="entry-choice" aria-labelledby="entry-choice-title" aria-describedby="entry-instructions">
+    <h2 id="entry-choice-title">Start Presentation</h2>
+    <p id="entry-instructions">Create a presenter profile or verify your existing profile to continue.</p>
+    <form method="get" class="entry-actions">
+      <button class="secondary" formaction="{{ url_for('entry', mode='signup') }}">Sign up</button>
+      <button class="primary" formaction="{{ url_for('entry', mode='login') }}" autofocus>Login</button>
+    </form>
+    <form method="dialog">
+      <button class="secondary">Cancel</button>
+    </form>
+  </dialog>
+  {% endif %}
+</main>
+<footer class="site-footer">TriSense AI runs on this computer. Presenter verification uses your enrolled face and voice.</footer>
+</html>

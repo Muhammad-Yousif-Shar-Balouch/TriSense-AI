@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerPoint | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<script src="{{ url_for('controls') }}" defer></script>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main>
+  <h1>PowerPoint presentation</h1>
+  {% if deck %}<p class="deck-name">{{ deck }}</p>{% endif %}
+  <nav aria-label="Presentation workspace">
+    <a href="{{ url_for('presentations') }}">Upload or select a PPTX</a>
+    <a href="{{ url_for('settings') }}">Device settings</a>
+  </nav>
+  {% if current %}
+  <section data-show-status="{{ url_for('presentation_status') }}">
+    <dl class="show-readout">
+      <div><dt>Mode</dt><dd>{{ mode|capitalize }}</dd></div>
+      <div><dt>State</dt><dd data-state>{{ current.state|replace('_', ' ') }}</dd></div>
+      <div><dt>Current slide</dt><dd data-position>{{ current.slide if current.slide is not none else 'Unavailable' }}</dd></div>
+      <div><dt>Elapsed</dt><dd><span data-seconds>{{ current.seconds }}</span> seconds</dd></div>
+    </dl>
+    <p role="status" data-feedback>{{ current.feedback }}</p>
+    <form method="post" data-show-actions{% if current.state not in ('running', 'paused') %} hidden{% endif %}>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="show_id" value="{{ current.id }}">
+      <button name="action" value="pause" data-pause{% if current.state != 'running' %} hidden{% endif %}>Pause</button>
+      <button name="action" value="resume" data-resume{% if current.state != 'paused' %} hidden{% endif %}>Resume</button>
+      <button name="action" value="end">Request end</button>
+      <button name="action" value="confirm" data-confirm{% if not current.confirm %} hidden{% endif %}>Confirm end</button>
+    </form>
+    <form method="post" action="{{ url_for('presentation_setup') }}" data-restart{% if current.state in ('running', 'paused') %} hidden{% endif %}>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit">Set up another presentation</button>
+    </form>
+  </section>
+  {% elif deck %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if phrase %}
+    <p>After clicking Record, say: <strong>{{ phrase }}</strong></p>
+    <button name="action" value="voice_check">Record and verify</button>
+    {% else %}
+    <label for="mode">Control mode</label>
+    <select name="mode" id="mode"><option value="voice">Voice</option><option value="gesture">Gesture</option></select>
+    <button name="action" value="start">Start selected mode</button>
+    <button name="action" value="check_devices">Check device availability</button>
+    {% endif %}
+  </form>
+  {% if devices is defined %}
+    <section aria-label="Device check results">
+      <h2>Device check</h2>
+      <p>Selected camera {{ camera }}. {% if camera in devices[0] %}Opened successfully.{% else %}Could not open. Check the connection and Windows camera permissions.{% endif %}</p>
+      <p>Microphone selection {{ microphone if microphone is not none else 'Windows default' }}.
+      {% if not devices[1] %}No audio input was listed.
+      {% elif microphone is not none and microphone not in devices[1]|map(attribute=0)|list %}The selected input was not listed. Choose an available input in Device settings.
+      {% else %}Windows input devices were found. Use Voice verification to test actual recording.{% endif %}</p>
+      <p><a href="{{ url_for('settings') }}">Change device settings</a></p>
+    </section>
+  {% endif %}
+  {% else %}<p><a href="{{ url_for('presentations') }}">Select an uploaded presentation</a></p>{% endif %}
+  <details>
+    <summary>Voice and gesture commands</summary>
+    <table>
+      <thead><tr><th scope="col">Action</th><th scope="col">Say</th><th scope="col">Gesture</th></tr></thead>
+      <tbody>
+        <tr><td>Start</td><td>Start presentation</td><td>Thumbs up</td></tr>
+        <tr><td>Request end</td><td>End presentation</td><td>Thumbs down</td></tr>
+        <tr><td>Pause</td><td>Pause</td><td>Closed fist</td></tr>
+        <tr><td>Resume</td><td>Resume</td><td>Open palm</td></tr>
+        <tr><td>Next slide</td><td>Next slide</td><td>Index finger up</td></tr>
+        <tr><td>Previous slide</td><td>Previous slide</td><td>Index and middle fingers up</td></tr>
+        <tr><td>Jump</td><td>Go to slide three (or another slide number)</td><td>Voice only</td></tr>
+        <tr><td>Zoom in (pending feasibility)</td><td>Zoom in</td><td>Thumb and index pinch</td></tr>
+        <tr><td>Zoom out (pending feasibility)</td><td>Zoom out</td><td>Index, middle and ring fingers up</td></tr>
+      </tbody>
+    </table>
+    <p>Start with the browser button. Hold each gesture for one second. Confirm End in the browser.</p>
+  </details>
+  <p><a href="{{ url_for('workspace') }}">Back to workspace</a></p>
+</main>
+</html>

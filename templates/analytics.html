@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics and activity | TriSense AI</title>
+<link rel="stylesheet" href="{{ url_for('appearance') }}">
+<header class="site-header">
+  <a class="brand" href="{{ url_for('landing') }}">TriSense<span> AI</span></a>
+</header>
+<main>
+  <h1>Analytics and activity</h1>
+  <p>Failed login attempts: <strong>{{ failures }}</strong></p>
+  <dl>
+    <dt>Finished sessions</dt><dd>{{ metrics[0] }}</dd>
+    <dt>Total duration</dt><dd>{{ metrics[1]|round(1) }} seconds</dd>
+    <dt>Average duration</dt><dd>{{ metrics[2]|round(1) }} seconds</dd>
+    <dt>Voice sessions</dt><dd>{{ metrics[3] }}</dd>
+    <dt>Gesture sessions</dt><dd>{{ metrics[4] }}</dd>
+    <dt>Commands executed</dt><dd>{{ metrics[5] }}</dd>
+    <dt>Commands rejected</dt><dd>{{ metrics[6] }}</dd>
+    <dt>Commands discarded</dt><dd>{{ metrics[7] }}</dd>
+    <dt>Command and device failures</dt><dd>{{ metrics[8] }}</dd>
+  </dl>
+  <h2>Activity log</h2>
+  {% if entries %}
+  <table>
+    <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+    <tbody>
+      {% for occurred, event, detail in entries %}<tr><td>{{ occurred }}</td><td>{{ event }}</td><td>{{ detail or 'Detail not recorded' }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>No activity entries on this page.</p>{% endif %}
+  <nav aria-label="Activity pages">
+    {% if previous %}<a href="{{ url_for('analytics', page=previous) }}">Previous entries</a>{% endif %}
+    {% if following %}<a href="{{ url_for('analytics', page=following) }}">Older entries</a>{% endif %}
+  </nav>
+  <p><a href="{{ url_for('workspace') }}">Back to workspace</a></p>
+</main>
+</html>
